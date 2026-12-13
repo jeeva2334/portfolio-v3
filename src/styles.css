@@ -367,6 +367,68 @@ h1 span {
     transform: translateY(-50%) scale(1)
 }
 
+.project-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+}
+
+.project-card {
+    min-width: 0;
+    min-height: 250px;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.project-card h3 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -.045em;
+}
+
+.project-card p,
+.projects-empty {
+    margin: 0;
+    max-width: 55ch;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-tags li {
+    border: 1px solid var(--line);
+    padding: .35rem .6rem;
+    color: var(--muted);
+    font: .62rem/1.2 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.project-card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+}
+
+.project-card-links .arrow-link {
+    font-size: .65rem;
+}
+
 .post {
     display: grid;
     grid-template-columns: 4rem minmax(0, 1.3fr) minmax(10rem, .7fr);
@@ -590,6 +652,10 @@ footer {
 
     .post {
         grid-template-columns: 2.5rem 1fr
+    }
+
+    .project-cards {
+        grid-template-columns: 1fr;
     }
 
     .post-meta {

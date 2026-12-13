@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { MoonIcon, SunIcon, HamburgerMenuIcon, Cross1Icon, ArrowRightIcon } from '@radix-ui/react-icons'
-import { CapabilityItem, PostItem, ProjectItem, SpecialismItem, WorkModal } from './components/PortfolioItems.jsx'
+import { CapabilityItem, PostItem, ProjectCard, ProjectItem, SpecialismItem, WorkModal } from './components/PortfolioItems.jsx'
 import { useData } from './context/DataContext'
 
 const capabilities = [
@@ -20,7 +20,7 @@ function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
   
-  const { works: projects, notes: posts, isLoading } = useData()
+  const { works, projects, notes: posts, isLoading } = useData()
   const location = useLocation()
 
   useEffect(() => {
@@ -72,7 +72,7 @@ function App() {
       <nav className="nav" aria-label="Primary navigation">
         <a className="mark" href="#top" aria-label="Jeeva, home" onClick={() => setIsMenuOpen(false)}>J / 26</a>
         <div className="nav-links desktop-only">
-          <a href="#work">Work</a><a href="#blog">Blog</a><a href="#about">Profile</a><a href="#contact">Contact</a>
+          <a href="#work">Work</a><a href="#blog">Blog</a><a href="#about">Profile</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
           <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px' }}>{theme === 'dark' ? <SunIcon width="16" height="16" /> : <MoonIcon width="16" height="16" />}</button>
         </div>
         <button className="hamburger mobile-only flex-center" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu" aria-expanded={isMenuOpen}>
@@ -84,6 +84,7 @@ function App() {
           <a href="#work" onClick={() => setIsMenuOpen(false)}>Work</a>
           <a href="#blog" onClick={() => setIsMenuOpen(false)}>Blog</a>
           <a href="#about" onClick={() => setIsMenuOpen(false)}>Profile</a>
+          <a href="#projects" onClick={() => setIsMenuOpen(false)}>Projects</a>
           <a href="#contact" onClick={() => setIsMenuOpen(false)}>Contact</a>
           <button className="theme-toggle mobile-theme" type="button" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); setIsMenuOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>{theme === 'dark' ? <SunIcon width="20" height="20" /> : <MoonIcon width="20" height="20" />} Theme</button>
         </nav>
@@ -103,7 +104,7 @@ function App() {
 
       <section className="section shell" id="work" aria-labelledby="work-title">
         <h2 className="section-title" id="work-title" data-reveal>Selected work</h2>
-        <div className="work-list" data-reveal>{projects.map((project, index) => <ProjectItem index={number(index)} project={project} onClick={() => setSelectedProject(project)} key={project.id || index} />)}</div>
+        <div className="work-list" data-reveal>{works.map((project, index) => <ProjectItem index={number(index)} project={project} onClick={() => setSelectedProject(project)} key={project.id || index} />)}</div>
       </section>
 
       <section className="section shell" id="blog" aria-labelledby="blog-title">
@@ -114,6 +115,17 @@ function App() {
       <section className="section shell" id="about" aria-labelledby="about-title">
         <div className="about-grid"><div className="about-label" id="about-title">Profile</div><p className="about-copy" data-reveal>I work across the stack, with a focus on <span>AI systems that are useful, observable, and built to last.</span></p></div>
         <div className="capabilities" data-reveal>{capabilities.map(([title, body]) => <CapabilityItem title={title} key={title}>{body}</CapabilityItem>)}</div>
+      </section>
+
+      <section className="section shell" id="projects" aria-labelledby="projects-title">
+        <h2 className="section-title" id="projects-title" data-reveal>Projects</h2>
+        {projects.length > 0 ? (
+          <div className="project-cards" data-reveal>
+            {projects.map(project => <ProjectCard project={project} key={project.id} />)}
+          </div>
+        ) : (
+          <p className="projects-empty" data-reveal>Projects will appear here soon.</p>
+        )}
       </section>
 
       <section className="section shell contact" id="contact" aria-labelledby="contact-title">

@@ -2,10 +2,38 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeftIcon, MoonIcon, SunIcon, HamburgerMenuIcon, Cross1Icon, CopyIcon, CheckIcon } from '@radix-ui/react-icons';
 import ReactMarkdown from 'react-markdown';
-import rehypeSanitize from 'rehype-sanitize';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useData } from './context/DataContext';
+
+const imageDataUrlPattern = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/i;
+const markdownSchema = {
+  ...defaultSchema,
+  protocols: {
+    ...defaultSchema.protocols,
+    src: [...(defaultSchema.protocols?.src || []), 'data']
+  }
+};
+
+function rehypeValidateImageDataUrls() {
+  return tree => {
+    function validateNode(node) {
+      if (
+        node.type === 'element' &&
+        node.tagName === 'img' &&
+        typeof node.properties?.src === 'string' &&
+        node.properties.src.startsWith('data:') &&
+        !imageDataUrlPattern.test(node.properties.src)
+      ) {
+        delete node.properties.src;
+      }
+      node.children?.forEach(validateNode);
+    }
+
+    validateNode(tree);
+  };
+}
 
 const CodeBlock = ({ node, inline, className, children, ...props }) => {
   const match = /language-(\w+)/.exec(className || '');
@@ -53,9 +81,10 @@ const CodeBlock = ({ node, inline, className, children, ...props }) => {
 
 export default function Note() {
   const { id } = useParams();
-  const { notes, isLoading: isContextLoading } = useData();
+  const { getNote, isLoading: isContextLoading } = useData();
   const [note, setNote] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') === 'light' ? 'light' : 'dark');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -68,12 +97,26 @@ export default function Note() {
 
   useEffect(() => {
     if (isContextLoading) return;
-    const foundNote = notes.find(n => n.id === id);
-    if (foundNote) {
-      setNote(foundNote);
-    }
-    setIsLoading(false);
-  }, [id, notes, isContextLoading]);
+    let cancelled = false;
+    setIsLoading(true);
+    setLoadError(false);
+    setNote(null);
+    getNote(id)
+      .then(foundNote => {
+        if (!cancelled) setNote(foundNote);
+      })
+      .catch(error => {
+        console.error('Error fetching note:', error);
+        if (!cancelled) setLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, isContextLoading, getNote]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -90,7 +133,7 @@ export default function Note() {
   if (!note) {
     return (
       <div className="shell" style={{ minHeight: '100vh', paddingTop: '10rem' }}>
-        <h2>Note not found.</h2>
+        <h2>{loadError ? 'Could not load this note.' : 'Note not found.'}</h2>
         <Link to="/" className="arrow-link" style={{ marginTop: '2rem', display: 'inline-flex', alignItems: 'center', gap: '0.7rem' }}><ArrowLeftIcon width="16" height="16" /> Back to home</Link>
       </div>
     );
@@ -108,7 +151,7 @@ export default function Note() {
         <nav className="nav" aria-label="Primary navigation">
           <Link className="mark" to="/" aria-label="Jeeva, home" onClick={() => setIsMenuOpen(false)}>J / 26</Link>
           <div className="nav-links desktop-only">
-            <Link to="/#work">Work</Link><Link to="/#blog">Blog</Link><Link to="/#about">Profile</Link><Link to="/#contact">Contact</Link>
+            <Link to="/#work">Work</Link><Link to="/#blog">Blog</Link><Link to="/#about">Profile</Link><Link to="/#projects">Projects</Link><Link to="/#contact">Contact</Link>
             <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px' }}>{theme === 'dark' ? <SunIcon width="16" height="16" /> : <MoonIcon width="16" height="16" />}</button>
           </div>
           <button className="hamburger mobile-only flex-center" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu" aria-expanded={isMenuOpen} style={{ background: 'transparent', border: 'none', color: 'var(--ink)' }}>
@@ -120,6 +163,7 @@ export default function Note() {
             <Link to="/#work" onClick={() => setIsMenuOpen(false)}>Work</Link>
             <Link to="/#blog" onClick={() => setIsMenuOpen(false)}>Blog</Link>
             <Link to="/#about" onClick={() => setIsMenuOpen(false)}>Profile</Link>
+            <Link to="/#projects" onClick={() => setIsMenuOpen(false)}>Projects</Link>
             <Link to="/#contact" onClick={() => setIsMenuOpen(false)}>Contact</Link>
             <button className="theme-toggle mobile-theme" type="button" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); setIsMenuOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>{theme === 'dark' ? <SunIcon width="20" height="20" /> : <MoonIcon width="20" height="20" />} Theme</button>
           </nav>
@@ -162,7 +206,7 @@ export default function Note() {
             }}
           >
             <ReactMarkdown 
-              rehypePlugins={[rehypeSanitize]}
+              rehypePlugins={[rehypeValidateImageDataUrls, [rehypeSanitize, markdownSchema]]}
               components={{
                 code: CodeBlock,
                 h1: ({node, ...props}) => <h1 style={{ fontSize: '2.5rem', margin: '3.5rem 0 1.5rem', letterSpacing: '-0.04em', lineHeight: 1.1, color: 'var(--ink)' }} {...props} />,
@@ -173,7 +217,7 @@ export default function Note() {
                 ol: ({node, ...props}) => <ol style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem', color: '#888884' }} {...props} />,
                 li: ({node, ...props}) => <li style={{ marginBottom: '0.5rem', paddingLeft: '0.5rem' }} {...props} />,
                 blockquote: ({node, ...props}) => <blockquote style={{ borderLeft: '2px solid var(--ink)', padding: '1rem 0 1rem 1.5rem', margin: '2.5rem 0', fontStyle: 'italic', fontSize: '1.35rem', color: 'var(--muted)', background: 'transparent' }} {...props} />,
-                img: ({node, ...props}) => <img style={{ width: '100%', height: 'auto', margin: '2.5rem 0', border: '1px solid var(--line)', filter: 'contrast(1.05)' }} {...props} />,
+                img: ({node, ...props}) => <img loading="lazy" decoding="async" style={{ width: '100%', height: 'auto', margin: '2.5rem 0', border: '1px solid var(--line)', filter: 'contrast(1.05)' }} {...props} />,
                 a: ({node, ...props}) => <a style={{ color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: '4px', textDecorationThickness: '1px' }} {...props} />
               }}
             >

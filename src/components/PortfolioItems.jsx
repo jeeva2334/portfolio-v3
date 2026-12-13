@@ -23,6 +23,41 @@ export function ProjectItem({ index, project, onClick }) {
   </a>
 }
 
+export function ProjectCard({ project }) {
+  const blogTitle = project.blogTitle || (project.blogSource === 'internal' ? 'Read related note' : 'Read related blog');
+
+  return (
+    <article className="project-card">
+      <div className="project-card-copy">
+        <h3>{project.title}</h3>
+        {project.description && <p>{project.description}</p>}
+        {!!project.tags?.length && (
+          <ul className="project-tags" aria-label="Project tags">
+            {project.tags.map(tag => <li key={tag}>{tag}</li>)}
+          </ul>
+        )}
+      </div>
+      <div className="project-card-links">
+        {project.githubRepo && (
+          <a href={project.githubRepo} target="_blank" rel="noopener noreferrer" className="arrow-link">
+            GitHub repository <ArrowTopRightIcon width="14" height="14" />
+          </a>
+        )}
+        {project.blogSource === 'internal' && project.blogId && (
+          <Link to={`/note/${project.blogId}`} className="arrow-link">
+            {blogTitle} <ArrowTopRightIcon width="14" height="14" />
+          </Link>
+        )}
+        {project.blogSource === 'external' && project.blogUrl && (
+          <a href={project.blogUrl} target="_blank" rel="noopener noreferrer" className="arrow-link">
+            {blogTitle} <ArrowTopRightIcon width="14" height="14" />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export function WorkModal({ project, onClose }) {
   useEffect(() => {
     document.body.style.overflow = 'hidden';

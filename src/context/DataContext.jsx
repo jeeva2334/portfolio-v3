@@ -4,8 +4,14 @@ import { db } from '../lib/firebase';
 
 const DataContext = createContext();
 
+async function fetchNoteById(id) {
+  const snapshot = await get(ref(db, `notes/${id}`));
+  return snapshot.exists() ? { id, ...snapshot.val() } : null;
+}
+
 export function DataProvider({ children }) {
   const [works, setWorks] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [notes, setNotes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -13,7 +19,8 @@ export function DataProvider({ children }) {
     setIsLoading(true);
     try {
       const worksSnapshot = await get(ref(db, 'works'));
-      const notesSnapshot = await get(ref(db, 'notes'));
+      const projectsSnapshot = await get(ref(db, 'project'));
+      const notesSnapshot = await get(ref(db, 'noteSummaries'));
       
       if (worksSnapshot.exists()) {
         const data = worksSnapshot.val();
@@ -24,6 +31,17 @@ export function DataProvider({ children }) {
         setWorks(worksList);
       } else {
         setWorks([]);
+      }
+
+      if (projectsSnapshot.exists()) {
+        const data = projectsSnapshot.val();
+        const projectsList = Object.keys(data).map(key => ({
+          id: key,
+          ...data[key]
+        })).sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+        setProjects(projectsList);
+      } else {
+        setProjects([]);
       }
 
       if (notesSnapshot.exists()) {
@@ -48,7 +66,7 @@ export function DataProvider({ children }) {
   }, []);
 
   return (
-    <DataContext.Provider value={{ works, notes, isLoading, refetch: fetchData }}>
+    <DataContext.Provider value={{ works, projects, notes, isLoading, getNote: fetchNoteById, refetch: fetchData }}>
       {children}
     </DataContext.Provider>
   );
