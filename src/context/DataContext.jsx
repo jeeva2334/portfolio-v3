@@ -15,6 +15,7 @@ export function DataProvider({ children }) {
   const [works, setWorks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [notes, setNotes] = useState([]);
+  const [heroImage, setHeroImage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchData = async () => {
@@ -23,6 +24,8 @@ export function DataProvider({ children }) {
       const worksSnapshot = await get(ref(db, 'works'));
       const projectsSnapshot = await get(ref(db, 'project'));
       const notesSnapshot = await get(ref(db, 'noteSummaries'));
+      const heroImageSnapshot = await get(ref(db, 'siteSettings/heroImage'));
+      setHeroImage(typeof heroImageSnapshot.val() === 'string' ? heroImageSnapshot.val() : '');
       
       if (worksSnapshot.exists()) {
         const data = worksSnapshot.val();
@@ -68,7 +71,7 @@ export function DataProvider({ children }) {
   }, []);
 
   return (
-    <DataContext.Provider value={{ works, projects, notes, isLoading, getNote: fetchNoteById, refetch: fetchData }}>
+    <DataContext.Provider value={{ works, projects, notes, heroImage, isLoading, getNote: fetchNoteById, refetch: fetchData }}>
       {children}
     </DataContext.Provider>
   );

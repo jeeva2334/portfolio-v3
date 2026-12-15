@@ -10,6 +10,7 @@ const capabilities = [
   ['Systems', 'Architecture for services that stay understandable as teams, traffic, and requirements grow.'],
   ['Toolkit', 'Python, TypeScript, React, Next.js, FastAPI, PostgreSQL, and vector databases.'],
 ]
+const DEFAULT_HERO_IMAGE = '/assets/hero-compute.png'
 
 function number(index) {
   return String(index + 1).padStart(2, '0')
@@ -20,7 +21,7 @@ function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
   
-  const { works, projects, notes: posts, isLoading } = useData()
+  const { works, projects, notes: posts, heroImage, isLoading } = useData()
   const location = useLocation()
 
   useEffect(() => {
@@ -99,7 +100,20 @@ function App() {
           <div><p className="eyebrow">AI engineer + full-stack developer</p><h1 id="hero-title"><span>Jeeva</span></h1></div>
           <div className="hero-bottom"><p>I turn ambitious AI ideas into reliable products, from model orchestration to the interface people actually use.</p><a className="arrow-link" href="#work">Selected work <ArrowRightIcon aria-hidden="true" width="16" height="16" /></a></div>
         </div>
-        <div className="hero-visual" aria-hidden="true"><img src="/assets/hero-compute.png" alt="" width="1365" height="1690" fetchPriority="high" /></div>
+        <div className="hero-visual" aria-hidden="true">
+          <img
+            src={heroImage || DEFAULT_HERO_IMAGE}
+            alt=""
+            width="1365"
+            height="1690"
+            fetchPriority="high"
+            onError={event => {
+              if (event.currentTarget.getAttribute('src') !== DEFAULT_HERO_IMAGE) {
+                event.currentTarget.src = DEFAULT_HERO_IMAGE
+              }
+            }}
+          />
+        </div>
       </section>
 
       <div className="index-strip shell" aria-label="Specialisms">{['Applied AI', 'Product engineering', 'System design'].map((item, index) => <SpecialismItem index={number(index)} key={item}>{item}</SpecialismItem>)}</div>
