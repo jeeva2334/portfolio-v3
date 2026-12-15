@@ -19,7 +19,6 @@ export function ProjectItem({ index, project, onClick }) {
     <h3>{title}</h3>
     <span className="project-meta">{project?.stack}<br />{project?.type}</span>
     <span className="project-arrow" aria-hidden="true"><ArrowTopRightIcon width="24" height="24" /></span>
-    {project?.image && <img className="project-preview" src={project.image} alt="" width="1536" height="1024" loading="lazy" />}
   </a>
 }
 
@@ -76,11 +75,6 @@ export function WorkModal({ project, onClose }) {
         <button className="modal-close" onClick={onClose} aria-label="Close modal">
           <Cross1Icon width="24" height="24" />
         </button>
-        {project.image && (
-          <div className="modal-image">
-            <img src={project.image} alt={title} />
-          </div>
-        )}
         <div className="modal-body">
           <h2 className="modal-title" style={{ color: 'var(--ink)' }}>{title}</h2>
           <div className="modal-meta">

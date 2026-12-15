@@ -6,7 +6,9 @@ const DataContext = createContext();
 
 async function fetchNoteById(id) {
   const snapshot = await get(ref(db, `notes/${id}`));
-  return snapshot.exists() ? { id, ...snapshot.val() } : null;
+  if (!snapshot.exists()) return null;
+  const note = snapshot.val();
+  return note.hidden === true ? null : { id, ...note };
 }
 
 export function DataProvider({ children }) {
@@ -49,7 +51,7 @@ export function DataProvider({ children }) {
         const notesList = Object.keys(data).map(key => ({
           id: key,
           ...data[key]
-        })).sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+        })).filter(note => note.hidden !== true).sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
         setNotes(notesList);
       } else {
         setNotes([]);
