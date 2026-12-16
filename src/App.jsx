@@ -21,7 +21,8 @@ function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
   
-  const { works, projects, notes: posts, heroImage, isLoading } = useData()
+  const { works, projects, notes: posts, heroImage, resumeUrl, isLoading } = useData()
+  const currentResumeUrl = resumeUrl || '/resume.pdf'
   const location = useLocation()
 
   useEffect(() => {
@@ -74,7 +75,7 @@ function App() {
         <a className="mark" href="#top" aria-label="Jeeva, home" onClick={() => setIsMenuOpen(false)}>J / 26</a>
         <div className="nav-links desktop-only">
           <a href="#work">Work</a><a href="#blog">Blog</a><a href="#about">Profile</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
-          <a className="resume-link" href="/resume.pdf" download="Jeeva-Resume.pdf">Download resume</a>
+          <a className="resume-link" href={currentResumeUrl} download="Jeeva-Resume.pdf">Download resume</a>
           <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px' }}>{theme === 'dark' ? <SunIcon width="16" height="16" /> : <MoonIcon width="16" height="16" />}</button>
         </div>
         <button className="hamburger mobile-only flex-center" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu" aria-expanded={isMenuOpen}>
@@ -88,7 +89,7 @@ function App() {
           <a href="#about" onClick={() => setIsMenuOpen(false)}>Profile</a>
           <a href="#projects" onClick={() => setIsMenuOpen(false)}>Projects</a>
           <a href="#contact" onClick={() => setIsMenuOpen(false)}>Contact</a>
-          <a className="resume-link" href="/resume.pdf" download="Jeeva-Resume.pdf" onClick={() => setIsMenuOpen(false)}>Download resume</a>
+          <a className="resume-link" href={currentResumeUrl} download="Jeeva-Resume.pdf" onClick={() => setIsMenuOpen(false)}>Download resume</a>
           <button className="theme-toggle mobile-theme" type="button" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); setIsMenuOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>{theme === 'dark' ? <SunIcon width="20" height="20" /> : <MoonIcon width="20" height="20" />} Theme</button>
         </nav>
       </div>
@@ -149,7 +150,7 @@ function App() {
         <div className="contact-row" data-reveal><p>I’m open to engineering roles and select collaborations in applied AI and product development.</p><div className="contact-details"><a href="mailto:hello@builtbyjeeva.in">hello@builtbyjeeva.in</a><a href="tel:+919025619966">+91 90256 19966</a></div></div>
       </section>
     </main>
-    <footer className="shell"><span>Jeeva / AI engineer</span><span>Designed and built with intent</span><a className="resume-link" href="/resume.pdf" download="Jeeva-Resume.pdf">Download resume</a></footer>
+    <footer className="shell"><span>Jeeva / AI engineer</span><span>Designed and built with intent</span><a className="resume-link" href={currentResumeUrl} download="Jeeva-Resume.pdf">Download resume</a></footer>
     
     {selectedProject && <WorkModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
   </>
